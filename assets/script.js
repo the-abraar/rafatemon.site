@@ -32,13 +32,13 @@
   const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const playIcon = '<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>';
 
-  const card = p => {
+  const card = (p, i) => {
     const image = `<img src="${img(p.img)}" alt="Thumbnail: ${esc(p.t)}" loading="lazy">`;
     const thumb = p.url
       ? `<a class="thumb" href="${p.url}" target="_blank" rel="noopener" aria-label="Watch ${esc(p.t)}">${image}${playIcon}</a>`
       : `<span class="thumb">${image}</span>`;
     const title = p.url ? `<a href="${p.url}" target="_blank" rel="noopener">${esc(p.t)}</a>` : esc(p.t);
-    return `<article class="item${p.v ? " vertical" : ""}">${thumb}<div class="meta">
+    return `<article class="item${p.v ? " vertical" : ""}" style="--i:${i}">${thumb}<div class="meta">
       ${p.client ? `<span class="client">${esc(p.client)}</span>` : ""}
       <h3>${title}</h3>
       ${p.note ? `<span class="note">${esc(p.note)}</span>` : ""}
@@ -53,9 +53,26 @@
     current = cat;
     tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.c === cat));
     grid.innerHTML = P.filter(p => p.c === cat).map(card).join("");
+    placePill();
   };
 
+  // sliding pill under the selected tab; tabs can wrap, so it tracks both axes
+  const pill = document.createElement("span");
+  pill.className = "pill";
+  pill.setAttribute("aria-hidden", "true");
+  const placePill = () => {
+    const b = tabs.querySelector('[aria-selected="true"]');
+    if (!b) return;
+    pill.style.setProperty("--x", b.offsetLeft + "px");
+    pill.style.setProperty("--y", b.offsetTop + "px");
+    pill.style.setProperty("--w", b.offsetWidth + "px");
+    pill.style.setProperty("--h", b.offsetHeight + "px");
+  };
+  addEventListener("resize", placePill);
+
   tabs.innerHTML = CATS.map(c => `<button role="tab" data-c="${c}" aria-selected="false">${c}</button>`).join("");
+  tabs.prepend(pill);
+  tabs.classList.add("has-pill");
   tabs.addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.c); });
   show(current);
 

@@ -1,6 +1,7 @@
 :root{
   --bg:#eeeeee; --surface:#ffffff; --ink:#0b0b0b; --muted:#666; --line:#d9d9d9;
   --accent:#ff6b3d; --accent-ink:#b93d0b; --link:#6d28d9; --radius:14px;
+  --ease-out:cubic-bezier(.22,1,.36,1);
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){--bg:#111; --surface:#1b1b1b; --ink:#f3f3f3; --muted:#a0a0a0; --line:#2c2c2c; --accent-ink:#ff8a63; --link:#b39bff}
@@ -68,13 +69,17 @@ aside{display:grid;gap:16px;align-content:start}
 .muted{color:var(--muted)}
 
 /* work */
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:2rem}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:2rem;position:relative}
+/* Tabs sliding (transitions.dev): one ink pill glides to the selected category */
+.tabs .pill{position:absolute;left:0;top:0;width:var(--w);height:var(--h);translate:var(--x) var(--y);background:var(--ink);border-radius:999px;pointer-events:none;transition:translate .35s var(--ease-out),width .35s var(--ease-out)}
+.tabs button{position:relative}
+.tabs.has-pill button[aria-selected="true"]{background:transparent}
 .tabs button{font:inherit;font-weight:500;font-size:.95rem;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink);padding:9px 18px;border-radius:999px;transition:all .2s}
 .tabs button:hover{background:var(--surface)}
 .tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:24px}
-.item{background:var(--surface);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;animation:pop .35s ease both}
-@keyframes pop{from{opacity:0;transform:translateY(12px)}}
+.item{background:var(--surface);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;animation:pop .55s var(--ease-out) both;animation-delay:calc(var(--i,0) * 45ms)}
+@keyframes pop{from{opacity:0;transform:translateY(14px);filter:blur(4px)}}
 .thumb{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:#000}
 .thumb img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
 .item.vertical .thumb{aspect-ratio:9/13}
@@ -108,8 +113,12 @@ blockquote{margin:0 auto;max-width:44rem;font-size:clamp(1.3rem,3vw,2rem);line-h
 footer{display:flex;justify-content:space-between;padding:22px 0;font-size:.9rem;color:var(--muted)}
 footer a{color:inherit}
 
-.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
-.reveal.in{opacity:1;transform:none}
+.reveal{opacity:0;transform:translateY(24px);filter:blur(4px);transition:opacity .7s var(--ease-out),transform .8s var(--ease-out),filter .7s var(--ease-out)}
+.reveal.in{opacity:1;transform:none;filter:none}
+/* Sidebar: portrait, name and links land one after another */
+.side > div > *{animation:pop .7s var(--ease-out) both}
+.side > div > :nth-child(2){animation-delay:70ms} .side > div > :nth-child(3){animation-delay:140ms}
+.side > div > :nth-child(4){animation-delay:210ms} .side > div > :nth-child(n+5){animation-delay:280ms}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
 
 @media (max-width:1100px){.exp-grid{grid-template-columns:1fr}}
